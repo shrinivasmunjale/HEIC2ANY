@@ -19,7 +19,7 @@
     <p>HEIC2ANY is provided on an "as-is" and "as-available" basis without warranties of any kind. Converted images are available only temporarily (up to {{ settings.retention_minutes }} minutes) before automatic deletion, so please keep backups of your original files.</p>
 
     <h2>4. Service Limits</h2>
-    <p>To keep the service fast and free for all users, uploads are limited to {{ settings.max_file_size_mb }} MB per image and {{ settings.max_batch_size }} images per batch. Limits may be adjusted over time to protect performance.</p>
+    <p>To keep the service fast and free for all users, individual uploads are limited to {{ settings.max_file_size_mb }} MB per image{% if settings.max_batch_size > 0 %} and {{ settings.max_batch_size }} images per batch{% endif %}. Large batches are processed sequentially. Limits may be adjusted over time to protect performance.</p>
 
     <h2>5. Changes to Terms</h2>
     <p>We may update these terms occasionally. Continued use of HEIC2ANY after updates constitutes acceptance of the revised terms.</p>

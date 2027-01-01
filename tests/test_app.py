@@ -225,6 +225,70 @@ class Heic2AnySaasTests(unittest.TestCase):
         self.assertEqual(removed, 1)
         self.assertFalse(job.job_dir.exists())
 
+    def test_unlimited_shared_job_and_compression(self) -> None:
+        unlimited_settings = Settings(
+            temp_storage_dir=Path(self.tmp_dir.name) / "unlimited_jobs",
+            max_batch_size=0,  # Unlimited
+            max_file_size_mb=5,
+            rate_limit_requests=120,
+            rate_limit_window_seconds=60,
+        )
+        uapp = create_app(unlimited_settings)
+        with TestClient(uapp) as uclient:
+            home = uclient.get("/")
+            self.assertEqual(home.status_code, 200)
+            self.assertIn("Unlimited images per batch", home.text)
+            self.assertIn('id="compress-toggle"', home.text)
+            self.assertIn('data-preset="max"', home.text)
+
+            # Create a noisy-ish larger JPEG and an RGBA PNG
+            large_jpg = _make_image_bytes("JPEG", size=(1600, 1200), mode="RGB")
+            large_png = _make_image_bytes("PNG", size=(1000, 800), mode="RGBA")
+            heic_img = _make_image_bytes("HEIF", size=(1200, 900), mode="RGB")
+
+            # Upload 7 images sequentially (exceeding old batch limit of 5) sharing one job_id
+            shared_job_id = ""
+            zip_url = ""
+            for idx, (fname, data, mime) in enumerate([
+                ("a.heic", heic_img, "image/heic"),
+                ("b.jpg", large_jpg, "image/jpeg"),
+                ("c.png", large_png, "image/png"),
+                ("d.heic", heic_img, "image/heic"),
+                ("e.jpg", large_jpg, "image/jpeg"),
+                ("f.png", large_png, "image/png"),
+                ("g.heic", heic_img, "image/heic"),
+            ]):
+                resp = uclient.post(
+                    "/api/convert",
+                    data={
+                        "output_format": "ORIGINAL",
+                        "quality": "55",
+                        "compress": "true",
+                        "max_width": "800",
+                        "job_id": shared_job_id,
+                    },
+                    files=[("files", (fname, data, mime))],
+                )
+                self.assertEqual(resp.status_code, 200, resp.text)
+                body = resp.json()
+                self.assertTrue(body["success"], body)
+                if idx == 0:
+                    shared_job_id = body["job_id"]
+                    self.assertTrue(shared_job_id)
+                else:
+                    self.assertEqual(body["job_id"], shared_job_id)
+                zip_url = body["zip_url"]
+
+                # Confirm max_width=800 downscaled proportionally
+                finfo = body["files"][0]
+                self.assertLessEqual(max(finfo["width"], finfo["height"]), 800)
+
+            # Confirm all 7 files are inside the single shared ZIP archive
+            zresp = uclient.get(zip_url)
+            self.assertEqual(zresp.status_code, 200)
+            with zipfile.ZipFile(BytesIO(zresp.content)) as zf:
+                self.assertEqual(len(zf.namelist()), 7)
+
     def test_desktop_converter_backward_compatibility(self) -> None:
         heic_bytes = _make_image_bytes("HEIF", size=(40, 40), mode="RGB")
         src = Path(self.tmp_dir.name) / "desktop.heic"

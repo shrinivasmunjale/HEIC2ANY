@@ -49,10 +49,14 @@ async def convert_images_endpoint(
     files: list[UploadFile] = File(...),
     output_format: str = Form("JPG"),
     quality: int = Form(92),
+    compress: bool = Form(False),
+    max_width: int = Form(0),
+    job_id: str = Form(""),
 ) -> dict[str, object]:
     """
-    Validate, convert, and stage a batch of uploaded images.
-    Original uploaded files are erased immediately after conversion.
+    Validate, convert/compress, and stage uploaded images.
+    Supports optional ``job_id`` so clients can upload unlimited images one-by-one
+    into a single shared batch for ZIP download without hitting server timeouts.
     """
     settings = request.app.state.settings
     limiter = request.app.state.rate_limiter
@@ -64,6 +68,9 @@ async def convert_images_endpoint(
         uploads=files,
         output_format=output_format,
         quality=quality,
+        compress=compress,
+        max_width=max_width if max_width > 0 else None,
+        existing_job_id=job_id or None,
     )
 
 

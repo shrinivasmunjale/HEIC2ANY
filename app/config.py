@@ -90,9 +90,9 @@ class Settings:
     site_url: str = "http://127.0.0.1:8000"
     contact_email: str = "support@heic2any.example"
 
-    # Upload & conversion limits
+    # Upload & conversion limits (max_batch_size=0 means unlimited images)
     max_file_size_mb: int = 25
-    max_batch_size: int = 20
+    max_batch_size: int = 0
     max_image_pixels: int = 80_000_000  # ~80 MP decompression-bomb protection
     default_quality: int = 92
     max_workers: int = 2
@@ -105,7 +105,7 @@ class Settings:
     cleanup_interval_seconds: int = 60
 
     # Security & rate limiting
-    rate_limit_requests: int = 30
+    rate_limit_requests: int = 120
     rate_limit_window_seconds: int = 60
     trust_proxy_headers: bool = False
     cors_origins: list[str] = field(default_factory=list)
@@ -160,14 +160,14 @@ def load_settings() -> Settings:
         site_url=site_url,
         contact_email=os.getenv("CONTACT_EMAIL", "support@heic2any.example").strip(),
         max_file_size_mb=_get_int("MAX_FILE_SIZE_MB", 25, minimum=1),
-        max_batch_size=_get_int("MAX_BATCH_SIZE", 20, minimum=1),
+        max_batch_size=_get_int("MAX_BATCH_SIZE", 0, minimum=0),
         max_image_pixels=_get_int("MAX_IMAGE_PIXELS", 80_000_000, minimum=1_000_000),
-        default_quality=min(100, _get_int("DEFAULT_QUALITY", 92, minimum=50)),
+        default_quality=min(100, _get_int("DEFAULT_QUALITY", 92, minimum=10)),
         max_workers=_get_int("MAX_WORKERS", 2, minimum=1),
         temp_storage_dir=temp_dir,
         file_retention_seconds=_get_int("FILE_RETENTION_SECONDS", 900, minimum=30),
         cleanup_interval_seconds=_get_int("CLEANUP_INTERVAL_SECONDS", 60, minimum=10),
-        rate_limit_requests=_get_int("RATE_LIMIT_REQUESTS", 30, minimum=1),
+        rate_limit_requests=_get_int("RATE_LIMIT_REQUESTS", 120, minimum=1),
         rate_limit_window_seconds=_get_int("RATE_LIMIT_WINDOW_SECONDS", 60, minimum=5),
         trust_proxy_headers=_get_bool("TRUST_PROXY_HEADERS", False),
         cors_origins=_get_list("CORS_ORIGINS", []),

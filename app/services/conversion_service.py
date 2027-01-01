@@ -68,24 +68,38 @@ class ConversionService:
         uploads: list[UploadFile],
         output_format: str,
         quality: int,
+        compress: bool = False,
+        max_width: int | None = None,
+        existing_job_id: str | None = None,
     ) -> dict[str, object]:
         fmt_key = output_format.strip().upper()
-        if fmt_key not in self.output_formats:
+        keep_original = fmt_key == "ORIGINAL"
+        if not keep_original and fmt_key not in self.output_formats:
             allowed = ", ".join(self.output_formats.keys())
             raise ValidationAppError(
-                f"Unsupported output format '{output_format}'. Choose one of: {allowed}."
+                f"Unsupported output format '{output_format}'. Choose one of: {allowed}, or ORIGINAL."
             )
 
         if not uploads:
-            raise ValidationAppError("Please upload at least one image to convert.")
+            raise ValidationAppError("Please upload at least one image to process.")
 
-        if len(uploads) > self.settings.max_batch_size:
+        if self.settings.max_batch_size > 0 and len(uploads) > self.settings.max_batch_size:
             raise ValidationAppError(
-                f"Batch limit exceeded. You can convert up to {self.settings.max_batch_size} images at once."
+                f"Batch limit exceeded. You can process up to {self.settings.max_batch_size} images at once."
             )
 
-        clamped_quality = max(50, min(100, int(quality)))
-        job = self.store.create_job(fmt_key)
+        clamped_quality = max(10, min(100, int(quality)))
+        safe_max_width = int(max_width) if max_width and max_width > 0 else None
+
+        job: JobRecord | None = None
+        reused_job = False
+        if existing_job_id:
+            job = self.store.get_job(existing_job_id.strip())
+            reused_job = job is not None
+
+        if job is None:
+            job = self.store.create_job("MIXED" if keep_original else fmt_key)
+
         results_payload: list[dict[str, object]] = []
         succeeded = 0
         failed = 0
@@ -97,6 +111,8 @@ class ConversionService:
                     upload=upload,
                     output_format=fmt_key,
                     quality=clamped_quality,
+                    compress=compress,
+                    max_width=safe_max_width,
                 )
                 results_payload.append(item_result)
                 if item_result["success"]:
@@ -112,22 +128,21 @@ class ConversionService:
                 except Exception:
                     pass
 
-        # If every file failed, remove the empty job directory right away.
-        if succeeded == 0:
+        # If every file failed and this wasn't an existing job, remove empty dir right away.
+        if succeeded == 0 and not reused_job and not job.files:
             self.store.delete_job(job.job_id)
 
+        has_outputs = bool(job.files)
         return {
             "success": succeeded > 0,
-            "job_id": job.job_id if succeeded > 0 else None,
+            "job_id": job.job_id if has_outputs else None,
             "output_format": fmt_key,
             "quality": clamped_quality,
+            "compress": compress,
+            "max_width": safe_max_width,
             "retention_seconds": self.settings.file_retention_seconds,
             "retention_minutes": self.settings.retention_minutes,
-            "zip_url": (
-                f"/api/download-zip/{job.job_id}" if succeeded > 1 else (
-                    f"/api/download-zip/{job.job_id}" if succeeded == 1 else None
-                )
-            ),
+            "zip_url": f"/api/download-zip/{job.job_id}" if has_outputs else None,
             "summary": {
                 "total": len(uploads),
                 "succeeded": succeeded,
@@ -142,6 +157,8 @@ class ConversionService:
         upload: UploadFile,
         output_format: str,
         quality: int,
+        compress: bool = False,
+        max_width: int | None = None,
     ) -> dict[str, object]:
         display_name = sanitize_display_filename(upload.filename, fallback="image")
         stem = safe_output_stem(display_name, fallback="converted")
@@ -169,10 +186,26 @@ class ConversionService:
         if not is_valid:
             return _failed_item(display_name, len(data), error_msg)
 
+        # Resolve target format when compressing while keeping the original format
+        resolved_format = output_format
+        if resolved_format == "ORIGINAL":
+            ext_to_fmt = {
+                ".jpg": "JPG",
+                ".jpeg": "JPEG",
+                ".png": "PNG",
+                ".webp": "WEBP",
+                ".avif": "AVIF" if "AVIF" in self.output_formats else "WEBP",
+                ".heic": "JPG",
+                ".heif": "JPG",
+            }
+            resolved_format = ext_to_fmt.get(canonical_ext, "JPG")
+
         file_id = uuid.uuid4().hex
+        inputs_dir = job.job_dir / "inputs"
+        inputs_dir.mkdir(parents=True, exist_ok=True)
         staged_input = ensure_within_directory(
-            job.job_dir / "inputs",
-            job.job_dir / "inputs" / f"{file_id}{canonical_ext}",
+            inputs_dir,
+            inputs_dir / f"{file_id}{canonical_ext}",
         )
         output_dir = job.job_dir / "outputs"
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -192,13 +225,15 @@ class ConversionService:
                 self.executor,
                 lambda: convert_image(
                     source_path=staged_input,
-                    output_format=output_format,
+                    output_format=resolved_format,
                     output_dir=output_dir,
                     quality=quality,
                     overwrite=True,
                     allowed_extensions=WEB_INPUT_EXTENSIONS,
                     format_map=self.output_formats,
                     output_stem=file_id,
+                    max_width=max_width,
+                    compress=compress,
                 ),
             )
         finally:
@@ -216,9 +251,9 @@ class ConversionService:
                 result.error_message or "Image conversion failed.",
             )
 
-        _, target_ext = self.output_formats[output_format]
+        _, target_ext = self.output_formats[resolved_format]
         download_name = f"{stem}{target_ext}"
-        media_type = FORMAT_MIME_TYPES.get(output_format, "application/octet-stream")
+        media_type = FORMAT_MIME_TYPES.get(resolved_format, "application/octet-stream")
 
         record = StoredFileRecord(
             file_id=file_id,
@@ -244,7 +279,7 @@ class ConversionService:
             "file_id": file_id,
             "original_name": display_name,
             "download_name": download_name,
-            "output_format": output_format,
+            "output_format": resolved_format,
             "original_size": result.input_size,
             "original_size_label": format_file_size(result.input_size),
             "converted_size": result.output_size,

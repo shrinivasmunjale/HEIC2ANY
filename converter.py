@@ -268,30 +268,66 @@ def resolve_output_path(
         counter += 1
 
 
+def _resize_to_max_dimension(image: Image.Image, max_width: int | None) -> Image.Image:
+    """Downscale image proportionally so its longest side fits within max_width."""
+    if not max_width or max_width <= 0:
+        return image
+    width, height = image.size
+    longest = max(width, height)
+    if longest <= max_width:
+        return image
+    scale = max_width / float(longest)
+    new_size = (max(1, int(round(width * scale))), max(1, int(round(height * scale))))
+    return image.resize(new_size, Image.Resampling.LANCZOS)
+
+
+def _compress_png_if_needed(
+    image: Image.Image, quality: int, compress: bool
+) -> Image.Image:
+    """
+    Apply palette quantization for strong PNG compression when requested.
+    Preserves transparency cleanly using FASTOCTREE for RGBA images.
+    """
+    if not (compress and quality <= 75) and quality > 75:
+        return image
+    if quality > 75:
+        return image
+    colors = 256 if quality >= 55 else (128 if quality >= 35 else 64)
+    try:
+        if image.mode == "RGBA":
+            return image.quantize(colors=colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
+        if image.mode == "RGB":
+            return image.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+    except Exception:
+        return image
+    return image
+
+
 def _build_save_kwargs(
     pillow_format: str,
     quality: int,
     exif_bytes: bytes | None,
     icc_profile: bytes | None,
+    compress: bool = False,
 ) -> dict[str, object]:
-    """Build high-quality Pillow save options for the requested format."""
+    """Build high-quality or size-optimized Pillow save options."""
     clamped_quality = max(1, min(100, int(quality)))
     kwargs: dict[str, object] = {}
 
     if pillow_format == "JPEG":
         kwargs["quality"] = clamped_quality
         kwargs["optimize"] = True
-        # Preserve full chroma detail when saving at high quality
-        if clamped_quality >= 90:
+        kwargs["progressive"] = True
+        # Preserve full chroma detail only at high quality when not aggressively compressing
+        if clamped_quality >= 90 and not compress:
             kwargs["subsampling"] = 0
     elif pillow_format == "PNG":
-        # PNG is lossless; compress_level=6 balances speed and file size
-        kwargs["compress_level"] = 6
+        kwargs["compress_level"] = 9 if compress or clamped_quality < 90 else 6
         kwargs["optimize"] = True
     elif pillow_format == "WEBP":
         kwargs["quality"] = clamped_quality
         kwargs["method"] = 6
-        if clamped_quality == 100:
+        if clamped_quality == 100 and not compress:
             kwargs["lossless"] = True
     elif pillow_format == "AVIF":
         kwargs["quality"] = clamped_quality
@@ -314,6 +350,8 @@ def convert_image(
     allowed_extensions: tuple[str, ...] | None = None,
     format_map: dict[str, tuple[str, str]] | None = None,
     output_stem: str | None = None,
+    max_width: int | None = None,
+    compress: bool = False,
 ) -> ConversionResult:
     """
     Convert a single image locally using Pillow and pillow-heif.
@@ -398,6 +436,10 @@ def convert_image(
                     pass
 
             prepared = normalize_color_mode(transposed, pillow_format)
+            if max_width:
+                prepared = _resize_to_max_dimension(prepared, max_width)
+            if pillow_format == "PNG" and compress:
+                prepared = _compress_png_if_needed(prepared, quality, compress=True)
             width, height = prepared.size
 
             name_source = src.with_name(f"{output_stem}{src.suffix}") if output_stem else src
@@ -414,6 +456,7 @@ def convert_image(
                 quality=quality,
                 exif_bytes=exif_bytes,
                 icc_profile=icc_profile,
+                compress=compress,
             )
 
             try:
