@@ -1,0 +1,25 @@
+{% macro render_ad_slot(adsense, slot_id, slot_name) -%}
+  {% if adsense.is_live and slot_id %}
+  <aside class="ad-container" aria-label="Advertisement">
+    <div class="ad-inner">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle"
+           data-ad-client="{{ adsense.client_id }}"
+           data-ad-slot="{{ slot_id }}"
+           data-ad-format="auto"
+           data-full-width-responsive="true"
+           {% if adsense.test_mode %}data-adtest="on"{% endif %}></ins>
+    </div>
+  </aside>
+  {% elif adsense.preview_placeholders %}
+  <aside class="ad-container" aria-label="Advertisement preview">
+    <div class="ad-inner">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-placeholder">
+        <strong>AdSense Slot: {{ slot_name }}</strong>
+        <span>Set <code>ADSENSE_ENABLED=true</code>, <code>ADSENSE_CLIENT_ID</code>, and slot ID in <code>.env</code></span>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+{%- endmacro %}

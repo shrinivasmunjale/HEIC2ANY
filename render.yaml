@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: heic2any
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: FORCE_HTTPS_HEADERS
+        value: "true"
+      - key: SITE_URL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: MAX_FILE_SIZE_MB
+        value: "20"
+      - key: MAX_BATCH_SIZE
+        value: "15"
+      - key: FILE_RETENTION_SECONDS
+        value: "900"
+      - key: ADSENSE_ENABLED
+        value: "false"
+      - key: ADSENSE_CLIENT_ID
+        sync: false
+      - key: ADSENSE_SLOT_TOP
+        sync: false
+      - key: ADSENSE_SLOT_RESULT
+        sync: false
+      - key: ADSENSE_SLOT_MID
+        sync: false
+      - key: ADSENSE_SLOT_FOOTER
+        sync: false

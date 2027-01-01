@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="prose-hero">
+  <div class="container">
+    <h1>Supported Image Formats</h1>
+    <p>See every conversion direction supported by HEIC2ANY and pick the right format for your photos.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="prose-card">
+    <h2>Conversion Matrix</h2>
+    <p>All conversions preserve original resolution, apply EXIF orientation automatically, and handle RGB/RGBA transparency properly (compositing alpha onto white for JPG/JPEG).</p>
+
+    <div class="matrix-table-wrap">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th>Input Format</th>
+            <th>JPG / JPEG</th>
+            <th>PNG</th>
+            <th>WEBP</th>
+            <th>AVIF</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>HEIC / HEIF</strong></td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td>{{ '✓ Supported' if avif_supported else 'Server-dependent' }}</td>
+          </tr>
+          <tr>
+            <td><strong>JPG / JPEG</strong></td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td>{{ '✓ Supported' if avif_supported else 'Server-dependent' }}</td>
+          </tr>
+          <tr>
+            <td><strong>PNG</strong></td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td>{{ '✓ Supported' if avif_supported else 'Server-dependent' }}</td>
+          </tr>
+          <tr>
+            <td><strong>WEBP</strong></td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td class="check-yes">✓ Supported</td>
+            <td>{{ '✓ Supported' if avif_supported else 'Server-dependent' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Which format should I choose?</h2>
+    <ul>
+      <li><strong>JPG / JPEG</strong>: Best for everyday photos, email attachments, Android Gallery, Windows Explorer, and websites that reject HEIC.</li>
+      <li><strong>PNG</strong>: Best when you need lossless quality or transparent backgrounds.</li>
+      <li><strong>WEBP</strong>: Best for fast web pages and smaller file sizes while keeping sharp details.</li>
+      <li><strong>AVIF</strong>: Best for next-generation compression when your target device or browser supports AVIF.</li>
+    </ul>
+
+    <p style="margin-top:20px;"><a href="/#converter-app" class="btn btn-primary">Start Converting Now</a></p>
+  </div>
+</div>
+{% endblock %}

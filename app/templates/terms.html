@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="prose-hero">
+  <div class="container">
+    <h1>Terms and Conditions</h1>
+    <p>Simple, fair terms for using the free HEIC2ANY online image converter.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="prose-card">
+    <h2>1. Acceptance of Terms</h2>
+    <p>By accessing or using HEIC2ANY, you agree to be bound by these Terms and Conditions and our <a href="/privacy">Privacy Policy</a>.</p>
+
+    <h2>2. Permitted Use</h2>
+    <p>You may use HEIC2ANY to convert images that you own or have permission to process. You agree not to upload illegal, malicious, harmful, or abusive content, or attempt to bypass upload limits, security checks, or rate limits.</p>
+
+    <h2>3. Temporary Availability</h2>
+    <p>HEIC2ANY is provided on an "as-is" and "as-available" basis without warranties of any kind. Converted images are available only temporarily (up to {{ settings.retention_minutes }} minutes) before automatic deletion, so please keep backups of your original files.</p>
+
+    <h2>4. Service Limits</h2>
+    <p>To keep the service fast and free for all users, uploads are limited to {{ settings.max_file_size_mb }} MB per image and {{ settings.max_batch_size }} images per batch. Limits may be adjusted over time to protect performance.</p>
+
+    <h2>5. Changes to Terms</h2>
+    <p>We may update these terms occasionally. Continued use of HEIC2ANY after updates constitutes acceptance of the revised terms.</p>
+
+    <h2>6. Contact</h2>
+    <p>Questions about these terms? Reach us at <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>.</p>
+  </div>
+</div>
+{% endblock %}

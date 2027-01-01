@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="prose-hero">
+  <div class="container">
+    <h1>About HEIC2ANY</h1>
+    <p>Making photos work seamlessly across iPhone, Android, Windows, Mac, and the web.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="prose-card">
+    <h2>Our Mission</h2>
+    <p>HEIC2ANY was created to solve one frustrating everyday problem: receiving a photo in Apple's HEIC format that won't open on your Android phone, Windows PC, or favorite upload form. We believe converting your own photos should be fast, free, private, and effortless—no accounts, no watermarks, and no software downloads required.</p>
+
+    <h2>Built on Trusted Open-Source Technology</h2>
+    <p>Under the hood, HEIC2ANY uses Pillow and <code>pillow-heif</code> for accurate decoding, automatic EXIF orientation correction, color-profile preservation, and high-quality JPG, PNG, WEBP, and AVIF encoding.</p>
+
+    <h2>Privacy First</h2>
+    <p>Uploaded originals are erased immediately after conversion completes. Temporary download files are automatically purged after {{ settings.retention_minutes }} minutes, or immediately whenever you click <strong>Delete Files Now</strong>.</p>
+  </div>
+</div>
+{% endblock %}

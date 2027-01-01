@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ meta_description }}" />
+  <meta name="keywords" content="HEIC to JPG converter, HEIC to PNG converter, convert HEIC to JPG online, free HEIC converter, HEIC to WEBP, HEIC to AVIF, open HEIC on Android, open HEIC on Windows" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#2563EB" />
+  <link rel="canonical" href="{{ canonical_url }}" />
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{ settings.app_name }}" />
+  <meta property="og:title" content="{{ page_title }}" />
+  <meta property="og:description" content="{{ meta_description }}" />
+  <meta property="og:url" content="{{ canonical_url }}" />
+  <meta property="og:image" content="{{ settings.site_url }}/static/img/og-cover.svg" />
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ page_title }}" />
+  <meta name="twitter:description" content="{{ meta_description }}" />
+  <meta name="twitter:image" content="{{ settings.site_url }}/static/img/og-cover.svg" />
+
+  <!-- Preconnect Google Fonts (lightweight Inter fallback stack works offline too) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+
+  <link rel="stylesheet" href="/static/css/styles.css" />
+
+  {% if adsense.is_live %}
+  <!-- Google AdSense Verification & Loader -->
+  <meta name="google-adsense-account" content="{{ adsense.client_id }}" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense.client_id }}" crossorigin="anonymous"></script>
+  {% endif %}
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body data-adsense-live="{{ 'true' if adsense.is_live else 'false' }}">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="HEIC2ANY Home">
+        <img class="brand-logo" src="/static/img/favicon.svg" alt="HEIC2ANY logo" width="34" height="34" />
+        <span>HEIC<span class="brand-accent">2ANY</span></span>
+      </a>
+
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="site-nav"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+        <a href="/#how-it-works">How It Works</a>
+        <a href="/#android-guide">Android Guide</a>
+        <a href="/supported-formats" class="{{ 'active' if active_page == 'formats' else '' }}">Formats</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/about" class="{{ 'active' if active_page == 'about' else '' }}">About</a>
+        <a href="/#converter-app" class="nav-cta">Convert Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% from "partials/ad_slot.html" import render_ad_slot %}
+  {{ render_ad_slot(adsense, adsense.slot_footer, "Footer Responsive Banner") }}
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img class="brand-logo" src="/static/img/favicon.svg" alt="HEIC2ANY logo" width="32" height="32" />
+            <span>HEIC<span class="brand-accent">2ANY</span></span>
+          </a>
+          <p>{{ settings.tagline }} Convert iPhone HEIC &amp; HEIF photos cleanly on Android, Windows, Mac, and iPhone without installing apps.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/#converter-app">HEIC Converter</a></li>
+            <li><a href="/supported-formats">Supported Formats</a></li>
+            <li><a href="/#android-guide">Open HEIC on Android</a></li>
+            <li><a href="/#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Company &amp; Legal</h3>
+          <ul>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms and Conditions</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; {{ current_year }} {{ settings.app_name }}. All rights reserved.</span>
+        <span>Temporary files auto-deleted after {{ settings.retention_minutes }} minutes.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Privacy-conscious Cookie & Google AdSense Consent Banner -->
+  <div id="consent-banner" class="consent-banner" role="dialog" aria-live="polite" aria-label="Cookie preferences" hidden>
+    <p class="consent-text">
+      HEIC2ANY uses essential storage for functionality and Google AdSense cookies to keep this converter free. See our <a href="/privacy">Privacy Policy</a>.
+    </p>
+    <div class="consent-actions">
+      <button id="consent-essential" type="button" class="btn btn-secondary btn-sm">Non-Personalized Ads</button>
+      <button id="consent-accept" type="button" class="btn btn-primary btn-sm">Accept All</button>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js" defer></script>
+  <script src="/static/js/adsense.js" defer></script>
+</body>
+</html>

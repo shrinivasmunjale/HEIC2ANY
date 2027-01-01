@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="prose-hero">
+  <div class="container">
+    <h1>Contact Us</h1>
+    <p>Questions, bug reports, format requests, or privacy inquiries? We're happy to help.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="prose-card">
+    <h2>Get in Touch</h2>
+    <p>For general support, feedback, or privacy requests, please email us directly:</p>
+    <p><strong>Email:</strong> <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>
+
+    <h2>Helpful Information to Include</h2>
+    <ul>
+      <li>The device and browser you are using (for example, Android Chrome, iPhone Safari, or Windows Edge).</li>
+      <li>The input and output image formats you selected.</li>
+      <li>Any error message displayed on screen (please never send private photos unless you choose to).</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

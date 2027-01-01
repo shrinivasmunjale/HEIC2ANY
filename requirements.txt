@@ -1,0 +1,16 @@
+# Core image conversion engine (used by both desktop app and web SaaS)
+Pillow>=10.0.0
+pillow-heif>=0.16.0
+
+# Web SaaS backend (HEIC2ANY)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+jinja2>=3.1.4
+
+# Desktop GUI drag-and-drop (optional on headless servers)
+tkinterdnd2>=0.3.0
+
+# Testing
+httpx>=0.27.0

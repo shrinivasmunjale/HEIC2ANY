@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+{% from "partials/ad_slot.html" import render_ad_slot %}
+
+{% block head_extra %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "HEIC2ANY",
+      "url": "{{ settings.site_url }}/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All",
+      "description": "{{ meta_description }}",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is HEIC format?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "HEIC (High Efficiency Image Container) is Apple's default photo format on modern iPhones and iPads. It keeps photo quality high at roughly half the file size of JPEG, though older Windows apps, Android viewers, and websites may not open it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do iPhones use HEIC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "iPhones use HEIC because it saves storage space and preserves rich color, depth data, and Live Photo metadata better than older JPEG compression."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I open HEIC on Windows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can convert HEIC files to JPG or PNG using HEIC2ANY in any browser without installing extensions or paid codecs on Windows 10 or Windows 11."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is HEIC2ANY free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. HEIC2ANY is completely free to use with no account, login, or subscription required."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my uploaded photos stored?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Original uploaded files are deleted immediately after conversion completes. Converted download copies expire and are permanently deleted automatically within {{ settings.retention_minutes }} minutes, or immediately when you click Delete Files Now."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I convert multiple HEIC files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Select or drag up to {{ settings.max_batch_size }} images at once, choose your target format, click Convert Images, and download each file individually or all together as a single ZIP archive."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on Android?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, HEIC2ANY is built mobile-first for browsers like Android Chrome. Upload an HEIC photo, convert it to JPG or PNG, tap Download to save it to your Downloads folder, and open it in Google Photos or your Gallery app."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- Hero & Live Converter -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-header">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Free Online Converter · No Signup Needed</span>
+      </div>
+      <h1>HEIC to Any Format.<br /><span class="text-gradient">Fast, Free &amp; Secure.</span></h1>
+      <p class="hero-subtitle">
+        Convert your iPhone HEIC photos into JPG, PNG, WEBP{% if avif_supported %}, AVIF{% endif %} and more. No software installation. No complicated steps.
+      </p>
+    </div>
+
+    <div
+      id="converter-app"
+      class="converter-card"
+      data-max-file-mb="{{ settings.max_file_size_mb }}"
+      data-max-batch-size="{{ settings.max_batch_size }}"
+      data-retention-minutes="{{ settings.retention_minutes }}"
+    >
+      <input
+        id="file-input"
+        type="file"
+        multiple
+        accept="image/heic,image/heif,image/jpeg,image/png,image/webp,.heic,.heif,.heics,.heifs,.hif,.jpg,.jpeg,.png,.webp"
+        class="sr-only"
+      />
+
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Upload images by clicking or dragging files here">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4" />
+            <path d="m7 9 5-5 5 5" />
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </div>
+        <h2 class="drop-title">Drop your photos here</h2>
+        <p class="drop-subtitle">
+          Up to {{ settings.max_batch_size }} images per batch · Max {{ settings.max_file_size_mb }} MB each
+        </p>
+        <div class="drop-actions">
+          <button id="browse-btn" type="button" class="btn btn-primary btn-lg btn-block-mobile">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+            Browse Images
+          </button>
+        </div>
+        <div class="drop-formats" aria-label="Supported input and output formats">
+          <span class="format-chip">HEIC</span>
+          <span class="format-chip">HEIF</span>
+          <span class="format-chip">JPG</span>
+          <span class="format-chip">JPEG</span>
+          <span class="format-chip">PNG</span>
+          <span class="format-chip">WEBP</span>
+          {% if avif_supported %}<span class="format-chip">AVIF</span>{% endif %}
+        </div>
+      </div>
+
+      <p class="privacy-note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <span>Your images are processed securely and automatically deleted after conversion.</span>
+      </p>
+
+      <div id="alert-box" class="alert alert-error" role="alert" hidden></div>
+
+      <!-- Queue & Conversion Controls -->
+      <div id="workbench-panel" class="workbench-panel" hidden>
+        <div class="panel-header">
+          <h3 class="panel-title">
+            Selected Files
+            <span id="file-count" class="count-pill">0 images</span>
+          </h3>
+          <div class="panel-actions">
+            <button id="add-more-btn" type="button" class="btn btn-secondary btn-sm">+ Add More</button>
+            <button id="clear-all-btn" type="button" class="btn btn-danger-ghost btn-sm">Clear All</button>
+          </div>
+        </div>
+
+        <div id="file-list" class="file-list" aria-live="polite"></div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="output-format">Convert To</label>
+            <select id="output-format" class="select-input">
+              {% for fmt in output_formats %}
+              <option value="{{ fmt }}" {{ 'selected' if fmt == 'JPG' else '' }}>{{ fmt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="quality-slider">
+              <span>Image Quality</span>
+              <span id="quality-badge" class="quality-pill">{{ settings.default_quality }}% · Best</span>
+            </label>
+            <input
+              id="quality-slider"
+              class="range-input"
+              type="range"
+              min="50"
+              max="100"
+              step="1"
+              value="{{ settings.default_quality }}"
+            />
+          </div>
+        </div>
+
+        <div class="convert-cta-row">
+          <span style="font-size:0.84rem;color:var(--text-muted);">
+            Resolution &amp; EXIF orientation are preserved automatically.
+          </span>
+          <button id="convert-btn" type="button" class="btn btn-primary btn-lg btn-block-mobile">
+            Convert Images
+          </button>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap" hidden>
+          <div class="progress-info">
+            <span id="progress-label">Preparing…</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div id="results-toolbar" class="results-toolbar" hidden>
+          <span id="results-summary" class="results-summary"></span>
+          <div class="results-buttons">
+            <a id="download-zip-btn" class="btn btn-primary btn-sm" href="#" download>Download All (ZIP)</a>
+            <button id="delete-now-btn" type="button" class="btn btn-danger-ghost btn-sm">Delete Files Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AdSense Top Placement (Well separated from interactive upload buttons) -->
+{{ render_ad_slot(adsense, adsense.slot_top, "Top Responsive Banner") }}
+
+<!-- How It Works -->
+<section id="how-it-works" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <h2>How It Works</h2>
+      <p>Convert iPhone photos into universally compatible formats in three quick steps.</p>
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <div class="step-badge">1</div>
+        <h3>Upload Your Images</h3>
+        <p>Select one or multiple HEIC, HEIF, JPG, PNG, or WEBP photos from your phone, tablet, or computer—or drag and drop them right in.</p>
+      </article>
+
+      <article class="card">
+        <div class="step-badge">2</div>
+        <h3>Choose Output Format</h3>
+        <p>Pick JPG, JPEG, PNG, WEBP{% if avif_supported %}, or AVIF{% endif %} and fine-tune the quality slider to balance clarity and file size.</p>
+      </article>
+
+      <article class="card">
+        <div class="step-badge">3</div>
+        <h3>Convert &amp; Download</h3>
+        <p>Click Convert Images and save each photo individually or download the entire batch as a single ZIP archive in seconds.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- AdSense Result / Mid Placement -->
+{{ render_ad_slot(adsense, adsense.slot_result, "Result / Content Banner") }}
+
+<!-- Dedicated Android Section -->
+<section id="android-guide" class="section section-alt">
+  <div class="container">
+    <div class="android-card">
+      <div>
+        <span class="android-tag">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="2" width="12" height="20" rx="2" />
+            <path d="M12 18h.01" />
+          </svg>
+          Built for Mobile &amp; Android Chrome
+        </span>
+        <h2>Received an HEIC photo on Android? We've got you covered!</h2>
+        <p>
+          Can't open an iPhone photo on your Android phone? Upload it here and convert it into JPG or PNG in seconds—no Play Store app required.
+        </p>
+        <button id="android-browse-btn" type="button" class="btn btn-primary btn-block-mobile">
+          Upload from Android Phone
+        </button>
+        <p class="android-note">
+          Designed for modern mobile browsers such as Android Chrome and iPhone Safari. Browser support may vary on older devices or OS versions.
+        </p>
+      </div>
+
+      <div class="android-steps">
+        <h3>How to save &amp; open on Android:</h3>
+        <ol>
+          <li>Tap <strong>Upload from Android Phone</strong> and pick your <code>.heic</code> photo from Files or Downloads.</li>
+          <li>Choose <strong>JPG</strong> (smallest, best for sharing) or <strong>PNG</strong> (lossless).</li>
+          <li>Tap <strong>Convert Images</strong>, then tap <strong>Download</strong> to save directly to your phone's <strong>Downloads</strong> folder.</li>
+          <li>Open <strong>Google Photos</strong> or your <strong>Gallery</strong> app → <strong>Library / Albums → Downloads</strong> to view and share it.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose HEIC2ANY -->
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <h2>Why Choose HEIC2ANY?</h2>
+      <p>Your photos should work everywhere—without paywalls, signups, or bulky desktop software.</p>
+    </div>
+
+    <div class="grid-4">
+      <article class="card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3>100% Free to Use</h3>
+        <p>Convert photos without hidden paywalls, watermarks, or subscription traps.</p>
+      </article>
+
+      <article class="card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4"/></svg>
+        </div>
+        <h3>No Account Required</h3>
+        <p>Open the page, drop your images, and download. Zero registration needed.</p>
+      </article>
+
+      <article class="card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Fast Batch Conversion</h3>
+        <p>Convert up to {{ settings.max_batch_size }} images together and grab them in one ZIP download.</p>
+      </article>
+
+      <article class="card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Privacy-Focused</h3>
+        <p>Original uploads are removed immediately and outputs auto-delete within {{ settings.retention_minutes }} minutes.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{{ render_ad_slot(adsense, adsense.slot_mid, "Mid-Page Responsive Banner") }}
+
+<!-- Supported Formats -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-heading">
+      <h2>Supported Formats</h2>
+      <p>Seamless conversion between modern Apple formats and universally accepted web &amp; photo standards.</p>
+    </div>
+
+    <div class="formats-grid">
+      <article class="format-card">
+        <span class="format-ext">.JPG</span>
+        <h3>JPEG Standard</h3>
+        <p>Best universal compatibility for Windows, Android, email, social media, and printing.</p>
+        <span class="format-tag">High compression · No alpha</span>
+      </article>
+
+      <article class="format-card">
+        <span class="format-ext">.JPEG</span>
+        <h3>JPEG Extension</h3>
+        <p>Identical high-quality JPEG encoding saved with the classic four-letter <code>.jpeg</code> extension.</p>
+        <span class="format-tag">4:4:4 chroma at 90%+</span>
+      </article>
+
+      <article class="format-card">
+        <span class="format-ext purple">.PNG</span>
+        <h3>Lossless PNG</h3>
+        <p>Zero quality loss with full transparency preservation—ideal for graphics, screenshots, and edits.</p>
+        <span class="format-tag">Lossless · Supports alpha</span>
+      </article>
+
+      <article class="format-card">
+        <span class="format-ext purple">.WEBP</span>
+        <h3>Modern WebP</h3>
+        <p>Smaller file sizes than JPG/PNG with excellent visual clarity and optional lossless encoding.</p>
+        <span class="format-tag">Fast web loading</span>
+      </article>
+
+      <article class="format-card">
+        <span class="format-ext">.AVIF</span>
+        <h3>Next-Gen AVIF</h3>
+        <p>Ultra-efficient next-generation compression{% if not avif_supported %} (enabled automatically when server encoder is available){% endif %}.</p>
+        <span class="format-tag">{{ 'Available on this server' if avif_supported else 'Server-dependent' }}</span>
+      </article>
+    </div>
+
+    <p style="text-align:center;margin:22px 0 0;">
+      <a href="/supported-formats" class="btn btn-secondary btn-sm">View Full Conversion Matrix →</a>
+    </p>
+  </div>
+</section>
+
+<!-- FAQ Section -->
+<section id="faq" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <h2>Frequently Asked Questions</h2>
+      <p>Quick answers about HEIC photos, Android &amp; Windows compatibility, and your privacy.</p>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>What is HEIC format?</summary>
+        <div class="faq-answer">
+          <p>HEIC (High Efficiency Image Container) is Apple's default image format on iPhones and iPads. It stores high-resolution photos at roughly half the size of JPEG, which saves storage but causes compatibility issues on some Windows programs, Android viewers, and upload forms.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Why do iPhones use HEIC?</summary>
+        <div class="faq-answer">
+          <p>Apple adopted HEIC because it delivers better visual quality per megabyte than older JPEG compression while supporting 10-bit color, transparency, depth maps, and burst/Live Photo data.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>How can I open HEIC on Windows?</summary>
+        <div class="faq-answer">
+          <p>Instead of buying extensions or installing extra software, simply drop your HEIC photos into HEIC2ANY, select <strong>JPG</strong> or <strong>PNG</strong>, and download ready-to-open images that work everywhere on Windows 10 and Windows 11.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Is HEIC2ANY free?</summary>
+        <div class="faq-answer">
+          <p>Yes. HEIC2ANY is free to use with no mandatory account, login, or subscription. We support free hosting and development through non-intrusive advertising.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Are my uploaded photos stored?</summary>
+        <div class="faq-answer">
+          <p>No. We do not store user photos permanently. Your original uploaded files are deleted immediately after conversion finishes. Temporary converted downloads are automatically deleted within {{ settings.retention_minutes }} minutes, or instantly when you tap <strong>Delete Files Now</strong>.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>How do I convert multiple HEIC files?</summary>
+        <div class="faq-answer">
+          <p>Click <strong>Browse Images</strong> (or drag and drop up to {{ settings.max_batch_size }} files at once), pick your output format, click <strong>Convert Images</strong>, and save them individually or all at once via <strong>Download All (ZIP)</strong>.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Does it work on Android?</summary>
+        <div class="faq-answer">
+          <p>Yes. HEIC2ANY is designed mobile-first for modern browsers such as Android Chrome. Upload an HEIC photo received from an iPhone, convert it to JPG or PNG, tap Download to save it to your Downloads folder, and view it in Google Photos or your Gallery app.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+{% endblock %}

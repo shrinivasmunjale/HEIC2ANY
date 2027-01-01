@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="prose-hero">
+  <div class="container">
+    <h1>Privacy Policy</h1>
+    <p>Last updated: {{ current_year }}. Your photos belong to you—we never store them permanently.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="prose-card">
+    <h2>1. Image Processing &amp; Automatic Deletion</h2>
+    <p>When you upload an image to HEIC2ANY, it is processed strictly for the purpose of converting it into the format you selected:</p>
+    <ul>
+      <li>Files are saved using randomized temporary filenames inside an isolated temporary directory.</li>
+      <li>Your original uploaded file is <strong>deleted immediately</strong> after conversion finishes.</li>
+      <li>Converted download copies are retained temporarily for up to <strong>{{ settings.retention_minutes }} minutes</strong> so you can download individual images or a ZIP archive, after which they are automatically and permanently deleted by our background cleanup service.</li>
+      <li>You can permanently erase converted files immediately at any time by clicking <strong>Delete Files Now</strong>.</li>
+      <li>We do not sell, share, inspect, index, or permanently store your images.</li>
+    </ul>
+
+    <h2>2. Cookies &amp; Google AdSense Advertising</h2>
+    <p>To keep HEIC2ANY free for everyone, we may display advertisements served by <strong>Google AdSense</strong> and third-party advertising partners.</p>
+    <ul>
+      <li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
+      <li>Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to HEIC2ANY and/or other sites on the Internet.</li>
+      <li>You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Google Ads Settings</a>, or by choosing <strong>Non-Personalized Ads</strong> on our cookie banner.</li>
+      <li>You may also learn more about opting out of third-party vendor cookies at <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer" target="_blank">aboutads.info</a>.</li>
+    </ul>
+
+    <h2>3. Server Logs &amp; Security</h2>
+    <p>For abuse prevention and rate limiting, basic request metadata (such as transient IP rate-limit counters and HTTP error status codes) may be processed temporarily in memory. We validate uploaded file headers and enforce upload limits to protect users and infrastructure.</p>
+
+    <h2>4. Local Storage</h2>
+    <p>We store only your cookie/ad-consent preference in your browser's local storage so we don't repeatedly show the banner on every visit.</p>
+
+    <h2>5. Contact</h2>
+    <p>If you have any questions about this Privacy Policy, please contact us at <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>.</p>
+  </div>
+</div>
+{% endblock %}
