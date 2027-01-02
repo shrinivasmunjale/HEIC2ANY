@@ -46,8 +46,8 @@ def _get_list(name: str, default: list[str]) -> list[str]:
 class AdSenseConfig:
     """Google AdSense integration configuration."""
 
-    enabled: bool = False
-    client_id: str = ""
+    enabled: bool = True
+    client_id: str = "ca-pub-4088797023374994"
     slot_top: str = ""
     slot_mid: str = ""
     slot_result: str = ""
@@ -137,8 +137,8 @@ def load_settings() -> Settings:
     )
 
     adsense = AdSenseConfig(
-        enabled=_get_bool("ADSENSE_ENABLED", False),
-        client_id=os.getenv("ADSENSE_CLIENT_ID", "").strip(),
+        enabled=_get_bool("ADSENSE_ENABLED", True),
+        client_id=os.getenv("ADSENSE_CLIENT_ID", "ca-pub-4088797023374994").strip(),
         slot_top=os.getenv("ADSENSE_SLOT_TOP", "").strip(),
         slot_mid=os.getenv("ADSENSE_SLOT_MID", "").strip(),
         slot_result=os.getenv("ADSENSE_SLOT_RESULT", "").strip(),

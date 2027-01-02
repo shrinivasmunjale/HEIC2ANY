@@ -138,6 +138,8 @@ async def terms_page(request: Request) -> HTMLResponse:
 async def robots_txt(request: Request) -> PlainTextResponse:
     settings = request.app.state.settings
     content = (
+        "User-agent: Mediapartners-Google\n"
+        "Allow: /\n\n"
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /api/\n"

@@ -43,20 +43,27 @@ def _build_csp(adsense_live: bool) -> str:
     if adsense_live:
         script_src += (
             " 'unsafe-inline' https://pagead2.googlesyndication.com"
+            " https://*.googlesyndication.com"
             " https://adservice.google.com https://tpc.googlesyndication.com"
             " https://fundingchoicesmessages.google.com"
+            " https://*.adtrafficquality.google"
         )
         frame_src += (
             " https://googleads.g.doubleclick.net https://tpc.googlesyndication.com"
             " https://www.google.com https://fundingchoicesmessages.google.com"
+            " https://*.adtrafficquality.google"
         )
         connect_src += (
-            " https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net"
+            " https://pagead2.googlesyndication.com https://*.googlesyndication.com"
+            " https://googleads.g.doubleclick.net"
             " https://fundingchoicesmessages.google.com"
+            " https://*.adtrafficquality.google"
         )
         img_src += (
-            " https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net"
+            " https://pagead2.googlesyndication.com https://*.googlesyndication.com"
+            " https://googleads.g.doubleclick.net"
             " https://www.google.com https://*.googleusercontent.com"
+            " https://*.adtrafficquality.google"
         )
 
     return (

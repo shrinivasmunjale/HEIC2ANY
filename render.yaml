@@ -24,9 +24,9 @@ services:
       - key: FILE_RETENTION_SECONDS
         value: "900"
       - key: ADSENSE_ENABLED
-        value: "false"
+        value: "true"
       - key: ADSENSE_CLIENT_ID
-        sync: false
+        value: "ca-pub-4088797023374994"
       - key: ADSENSE_SLOT_TOP
         sync: false
       - key: ADSENSE_SLOT_RESULT

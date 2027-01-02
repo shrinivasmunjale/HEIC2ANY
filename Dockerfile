@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY converter.py web.py ./
+COPY converter.py web.py ads.txt ./
 COPY app ./app
 
 # Run as non-root user for security
